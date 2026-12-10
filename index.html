@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Swimming In The Ocean | 互動海洋兒歌</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif;
+      background: linear-gradient(180deg, #38bdf8 0%, #0284c7 45%, #0f172a 100%);
+      color: #fff;
+      min-height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px;
+      user-select: none;
+    }
+
+    /* Animated Bubbles */
+    .bubbles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 0;
+    }
+    .bubble {
+      position: absolute;
+      bottom: -40px;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 50%;
+      animation: rise linear infinite;
+    }
+    @keyframes rise {
+      0% { transform: translateY(0) scale(1); opacity: 0.7; }
+      100% { transform: translateY(-110vh) scale(1.3); opacity: 0; }
+    }
+
+    header {
+      text-align: center;
+      z-index: 2;
+    }
+    header h1 {
+      font-size: clamp(24px, 4vw, 36px);
+      font-weight: 800;
+      text-shadow: 0 3px 10px rgba(0, 0, 0, 0.25);
+    }
+    header p {
+      font-size: 14px;
+      opacity: 0.9;
+      margin-top: 4px;
+    }
+
+    /* Stage */
+    .stage {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 760px;
+      background: rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 28px;
+      padding: 28px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.25);
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 16px;
+    }
+
+    .animal-display {
+      font-size: 92px;
+      height: 115px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.3s ease;
+    }
+    .animal-display.mystery {
+      filter: brightness(0) invert(1) opacity(0.35);
+      transform: scale(0.85);
+    }
+    .animal-display.reveal {
+      animation: popIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.3) rotate(-10deg); }
+      70% { transform: scale(1.18) rotate(4deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .action-badge {
+      background: rgba(253, 224, 71, 0.22);
+      border: 1px solid rgba(253, 224, 71, 0.55);
+      color: #fef08a;
+      padding: 6px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .lyrics-box {
+      font-size: clamp(18px, 2.5vw, 22px);
+      line-height: 1.6;
+      font-weight: 600;
+      min-height: 105px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .lyrics-box .highlight {
+      color: #fde047;
+      font-weight: 800;
+    }
+
+    .stage-controls {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 6px;
+    }
+
+    .btn {
+      border: none;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn:active { transform: translateY(0); }
+
+    .btn-sound { background: #fde047; color: #0f172a; }
+    .btn-reveal { background: #34d399; color: #064e3b; }
+    .btn-speak { background: #ffffff; color: #0284c7; }
+
+    /* Verse Selector */
+    .verse-bar {
+      z-index: 2;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .verse-btn {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 10px 18px;
+      border-radius: 16px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .verse-btn:hover { background: rgba(255, 255, 255, 0.32); }
+    .verse-btn.active {
+      background: #fff;
+      color: #0284c7;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+    }
+  </style>
+</head>
+<body>
+  <div class="bubbles" id="bubbles"></div>
+
+  <header>
+    <h1>🌊 Swimming In The Ocean</h1>
+    <p>點擊下方選擇段落 · 先聽聲估動物，再揭曉答案！</p>
+  </header>
+
+  <main class="stage">
+    <div class="action-badge" id="action-badge">動作：雙手做游水動作</div>
+    <div class="animal-display mystery" id="animal-display">❓</div>
+    <div class="lyrics-box" id="lyrics-box">
+      <p>Swimming in the ocean. Swimming in the ocean.</p>
+      <p>We're not afraid. We're not afraid.</p>
+    </div>
+    <div class="stage-controls">
+      <button class="btn btn-sound" id="btn-sound">👂 聽聲估下 (What's that?)</button>
+      <button class="btn btn-reveal" id="btn-reveal">✨ 揭曉動物</button>
+      <button class="btn btn-speak" id="btn-speak">🔊 朗讀歌詞</button>
+    </div>
+  </main>
+
+  <nav class="verse-bar" id="verse-bar">
+    <button class="verse-btn active" data-index="0">1. Swimming (🐬)</button>
+    <button class="verse-btn" data-index="1">2. Diving (🦀)</button>
+    <button class="verse-btn" data-index="2">3. Splashing (🐳)</button>
+    <button class="verse-btn" data-index="3">4. Floating (🦈)</button>
+  </nav>
+
+  <script>
+    // --- 1. Bubbles Background ---
+    const bubblesContainer = document.getElementById('bubbles');
+    for (let i = 0; i < 24; i++) {
+      const b = document.createElement('div');
+      b.className = 'bubble';
+      const size = 10 + Math.random() * 28;
+      b.style.width = `${size}px`;
+      b.style.height = `${size}px`;
+      b.style.left = `${Math.random() * 100}%`;
+      b.style.animationDuration = `${6 + Math.random() * 10}s`;
+      b.style.animationDelay = `${Math.random() * 5}s`;
+      bubblesContainer.appendChild(b);
+    }
+
+    // --- 2. Song Data ---
+    const VERSES = [
+      {
+        verb: "Swimming",
+        animal: "dolphin",
+        emoji: "🐬",
+        action: "動作：雙手做游水動作 → 揭曉時雙手合十做海豚跳躍",
+        soundType: "dolphin"
+      },
+      {
+        verb: "Diving",
+        animal: "crab",
+        emoji: "🦀",
+        action: "動作：捏住鼻仔向下蹲做潛水 → 揭曉時雙手做蟹鉗橫行",
+        soundType: "crab"
+      },
+      {
+        verb: "Splashing",
+        animal: "whale",
+        emoji: "🐳",
+        action: "動作：雙手向上撥水 → 揭曉時雙手畫大圓圈代表噴水",
+        soundType: "whale"
+      },
+      {
+        verb: "Floating",
+        animal: "shark",
+        emoji: "🦈",
+        action: "動作：伸開雙手輕輕搖擺 → 揭曉時手放頭頂做魚鰭快游",
+        soundType: "shark"
+      }
+    ];
+
+    let currentIndex = 0;
+    let isRevealed = false;
+
+    const actionBadge = document.getElementById('action-badge');
+    const animalDisplay = document.getElementById('animal-display');
+    const lyricsBox = document.getElementById('lyrics-box');
+
+    function renderVerse() {
+      const v = VERSES[currentIndex];
+      actionBadge.textContent = v.action;
+
+      if (isRevealed) {
+        animalDisplay.textContent = v.emoji;
+        animalDisplay.className = 'animal-display reveal';
+        lyricsBox.innerHTML = `
+          <p>Wait a minute! What's that? (Shh...)</p>
+          <p>It's a <span class="highlight">${v.animal}</span>! We're not afraid!</p>
+        `;
+      } else {
+        animalDisplay.textContent = '❓';
+        animalDisplay.className = 'animal-display mystery';
+        lyricsBox.innerHTML = `
+          <p><span class="highlight">${v.verb}</span> in the ocean. <span class="highlight">${v.verb}</span> in the ocean.</p>
+          <p>We're not afraid. We're not afraid.</p>
+        `;
+      }
+    }
+
+    // --- 3. Web Audio API Sound Effects ---
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function playAnimalSound(type) {
+      if (!audioCtx) audioCtx = new AudioCtx();
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+
+      const now = audioCtx.currentTime;
+
+      if (type === 'dolphin') {
+        // High pitched whistle + clicks
+        for (let i = 0; i < 3; i++) {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(1200, now + i * 0.18);
+          osc.frequency.exponentialRampToValueAtTime(2400, now + i * 0.18 + 0.12);
+          gain.gain.setValueAtTime(0.2, now + i * 0.18);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.18 + 0.14);
+          osc.connect(gain).connect(audioCtx.destination);
+          osc.start(now + i * 0.18);
+          osc.stop(now + i * 0.18 + 0.15);
+        }
+      } else if (type === 'crab') {
+        // Snap-snap-snap
+        for (let i = 0; i < 4; i++) {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(600, now + i * 0.14);
+          osc.frequency.exponentialRampToValueAtTime(150, now + i * 0.14 + 0.05);
+          gain.gain.setValueAtTime(0.3, now + i * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + i * 0.14 + 0.06);
+          osc.connect(gain).connect(audioCtx.destination);
+          osc.start(now + i * 0.14);
+          osc.stop(now + i * 0.14 + 0.07);
+        }
+      } else if (type === 'whale') {
+        // Deep whale song
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(180, now);
+        osc.frequency.linearRampToValueAtTime(110, now + 0.9);
+        gain.gain.setValueAtTime(0.01, now);
+        gain.gain.linearRampToValueAtTime(0.35, now + 0.2);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 1.0);
+        osc.connect(gain).connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 1.05);
+      } else if (type === 'shark') {
+        // Jaws-style dun-dun... dun-dun!
+        const notes = [0, 0.25, 0.65, 0.9];
+        notes.forEach((t, idx) => {
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(idx % 2 === 0 ? 95 : 105, now + t);
+          gain.gain.setValueAtTime(0.25, now + t);
+          gain.gain.exponentialRampToValueAtTime(0.01, now + t + 0.18);
+          osc.connect(gain).connect(audioCtx.destination);
+          osc.start(now + t);
+          osc.stop(now + t + 0.2);
+        });
+      }
+    }
+
+    // --- 4. Speech Synthesis ---
+    function speakLyrics() {
+      if (!('speechSynthesis' in window)) return;
+      window.speechSynthesis.cancel();
+      const v = VERSES[currentIndex];
+      const text = isRevealed
+        ? `Wait a minute! What's that? It's a ${v.animal}! We're not afraid!`
+        : `${v.verb} in the ocean. ${v.verb} in the ocean. We're not afraid. We're not afraid.`;
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'en-US';
+      utter.rate = 0.92;
+      utter.pitch = 1.1;
+      window.speechSynthesis.speak(utter);
+    }
+
+    // --- 5. Event Listeners ---
+    document.getElementById('btn-sound').addEventListener('click', () => {
+      playAnimalSound(VERSES[currentIndex].soundType);
+    });
+
+    document.getElementById('btn-reveal').addEventListener('click', () => {
+      isRevealed = true;
+      renderVerse();
+      playAnimalSound(VERSES[currentIndex].soundType);
+    });
+
+    document.getElementById('btn-speak').addEventListener('click', speakLyrics);
+
+    document.querySelectorAll('.verse-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.verse-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentIndex = Number(btn.dataset.index);
+        isRevealed = false;
+        renderVerse();
+      });
+    });
+
+    renderVerse();
+  </script>
+</body>
+</html>
